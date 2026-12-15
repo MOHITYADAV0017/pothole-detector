@@ -1,0 +1,9 @@
+ultralytics
+opencv-python-headless
+numpy
+pandas
+streamlit
+folium
+streamlit-folium
+fpdf2
+lap
