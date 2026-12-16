@@ -6,3 +6,4 @@ __pycache__/
 output.*
 runs/
 .env
+potholes_store.json
