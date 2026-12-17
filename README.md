@@ -15,6 +15,11 @@ AI-powered road monitoring system that detects potholes in photos and videos, tr
 
 <img src="docs/screenshots/demo.gif" alt="RoadSense AI demo" width="850"/>
 
+## 🎥 Demo video
+
+[![Watch the demo](docs/screenshots/home.png)](https://youtu.be/ro0cH5thOIo)
+
+▶️ **Click the image to watch the full walkthrough** (upload, detection, map, analytics, report).
 </div>
 
 ---
