@@ -9,6 +9,8 @@ import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from ultralytics import YOLO
 
 from src.pipeline import detect_image, process_video, make_pdf
@@ -52,12 +54,12 @@ def save_store(items):
     STORE_FILE.write_text(json.dumps(items))
 
 
-@app.get("/health")
+@app.get("/api/health")
 def health():
     return {"status": "ok"}
 
 
-@app.post("/detect/image")
+@app.post("/api/detect/image")
 def detect_img(file: UploadFile = File(...)):
     data = np.frombuffer(file.file.read(), np.uint8)
     img = cv2.imdecode(data, cv2.IMREAD_COLOR)
@@ -73,7 +75,7 @@ def detect_img(file: UploadFile = File(...)):
     }
 
 
-@app.post("/detect/video")
+@app.post("/api/detect/video")
 def detect_vid(video: UploadFile = File(...), gps: UploadFile | None = File(None)):
     vtmp = tempfile.NamedTemporaryFile(delete=False, suffix=".mp4")
     vtmp.write(video.file.read())
@@ -91,12 +93,12 @@ def detect_vid(video: UploadFile = File(...), gps: UploadFile | None = File(None
     return {"count": len(potholes), "potholes": potholes}
 
 
-@app.get("/potholes")
+@app.get("/api/potholes")
 def get_potholes():
     return load_store()
 
 
-@app.get("/analytics")
+@app.get("/api/analytics")
 def analytics():
     items = load_store()
     counts = {"Low": 0, "Medium": 0, "High": 0}
@@ -112,7 +114,7 @@ def analytics():
     }
 
 
-@app.get("/priority")
+@app.get("/api/priority")
 def priority():
     items = load_store()
     ranked = sorted(
@@ -127,7 +129,7 @@ def priority():
     ]
 
 
-@app.post("/report")
+@app.post("/api/report")
 def report():
     items = load_store()
     if not items:
@@ -138,3 +140,20 @@ def report():
         media_type="application/pdf",
         headers={"Content-Disposition": "attachment; filename=report.pdf"},
     )
+
+
+class SPAStaticFiles(StaticFiles):
+    """Serve the built React app and fall back to index.html on 404."""
+
+    async def get_response(self, path: str, scope):
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            if exc.status_code == 404:
+                return await super().get_response("index.html", scope)
+            raise
+
+
+FRONTEND_DIST = Path(__file__).resolve().parent / "frontend" / "dist"
+if FRONTEND_DIST.is_dir():
+    app.mount("/", SPAStaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
