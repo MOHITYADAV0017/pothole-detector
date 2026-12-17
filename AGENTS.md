@@ -3,7 +3,7 @@
 Pothole detection and road monitoring project. Backend: FastAPI (api.py) + src/pipeline.py (YOLOv8, ByteTrack, severity, PDF). Original Streamlit prototype: app.py. New React frontend lives in frontend/.
 
 ## Rules
-- Do NOT edit src/* or app.py.
+- Do NOT edit app.py. Only src/pipeline.py may be edited, and only the process_video function (for speed), without changing its return format.
 - api.py may be edited only for deployment (the /api prefix and serving frontend/dist).
 - Do not delete or rename existing files without asking.
 
