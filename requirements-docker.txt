@@ -1,0 +1,23 @@
+# Runtime requirements for the FastAPI + React single-service app (Docker/Render).
+# Streamlit and streamlit-folium are intentionally excluded — they are only used by app.py.
+#
+# torch and torchvision are pre-installed CPU-only in the Dockerfile before this file
+# is installed, using: --index-url https://download.pytorch.org/whl/cpu
+# They are listed here so the complete runtime dependency set is explicit.
+
+# FastAPI backend (api.py)
+fastapi
+uvicorn[standard]
+python-multipart
+starlette
+
+# Detection pipeline (api.py + src/pipeline.py)
+ultralytics
+torch
+torchvision
+opencv-python-headless
+numpy
+pandas
+folium
+fpdf2
+lap

@@ -1,9 +1,24 @@
+# CPU-only PyTorch first (keeps installs small; no CUDA wheels).
+# Docker installs these explicitly with --index-url in the Dockerfile.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+
+# FastAPI backend (api.py)
+fastapi
+uvicorn[standard]
+python-multipart
+starlette
+
+# Detection pipeline (api.py + src/pipeline.py)
 ultralytics
 opencv-python-headless
 numpy
 pandas
-streamlit
 folium
-streamlit-folium
 fpdf2
 lap
+
+# Streamlit prototype (app.py) — not needed by the FastAPI/Docker app
+streamlit
+streamlit-folium

@@ -22,10 +22,10 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libgomp1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt ./
-# requirements.txt uses opencv-python-headless; remove the non-headless package
-# if a transitive dependency (ultralytics) pulled it in, then restore headless.
-RUN pip install --no-cache-dir -r requirements.txt \
+COPY requirements-docker.txt ./
+# Install CPU-only PyTorch first so ultralytics/requirements do not pull CUDA wheels.
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r requirements-docker.txt \
     && (pip uninstall -y opencv-python || true) \
     && pip install --no-cache-dir --force-reinstall --no-deps opencv-python-headless
 
