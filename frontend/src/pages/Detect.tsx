@@ -1,7 +1,8 @@
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Image as ImageIcon, Loader2, ScanLine, Video } from 'lucide-react'
 import ImagePanel from '../components/detect/ImagePanel'
 import VideoPanel from '../components/detect/VideoPanel'
+import { usePageTitle } from '../lib/usePageTitle'
 import { useDetectStore, type DetectTab } from '../store/useDetectStore'
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const
@@ -18,6 +19,7 @@ const TABS: readonly TabConfig[] = [
 ]
 
 export default function Detect() {
+  usePageTitle('Detect')
   const activeTab = useDetectStore((state) => state.activeTab)
   const setActiveTab = useDetectStore((state) => state.setActiveTab)
   const imageResult = useDetectStore((state) => state.imageResult)
@@ -33,7 +35,7 @@ export default function Detect() {
     tab === 'image' ? imageProcessing : videoProcessing
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         {/* Header */}
         <motion.header
@@ -143,6 +145,6 @@ export default function Detect() {
           browse other pages.
         </p>
       </section>
-    </MotionConfig>
+    </>
   )
 }

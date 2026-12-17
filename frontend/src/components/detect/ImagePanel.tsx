@@ -14,6 +14,7 @@ import { toast } from '../../store/useToastStore'
 import { getErrorMessage } from '../../lib/format'
 import { resolveAnnotatedImageSrc, validateImageFile } from '../../lib/validation'
 import SeverityBadge from '../SeverityBadge'
+import { DetectEmptyState, DetectResultSkeleton } from './DetectStates'
 import Dropzone from './Dropzone'
 
 /** Annotated result image with a graceful fallback if the image fails to load. */
@@ -73,7 +74,7 @@ function ImageResultSummary({ result }: { result: DetectImageResponse }) {
           </p>
         </div>
         <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-accent/25 bg-accent/10 text-accent">
-          <Sparkles className="size-[18px]" strokeWidth={2} />
+          <Sparkles className="size-[18px]" strokeWidth={2} aria-hidden="true" />
         </span>
       </div>
 
@@ -291,7 +292,7 @@ export default function ImagePanel() {
               </h2>
             </div>
             <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-accent/25 bg-accent/10 text-accent">
-              <ScanLine className="size-[18px]" strokeWidth={2} />
+              <ScanLine className="size-[18px]" strokeWidth={2} aria-hidden="true" />
             </span>
           </div>
 
@@ -339,6 +340,17 @@ export default function ImagePanel() {
             </p>
           )}
         </section>
+
+        {imageProcessing && !imageResult && (
+          <DetectResultSkeleton label="Analysing image for potholes…" />
+        )}
+
+        {!imageProcessing && !imageResult && (
+          <DetectEmptyState
+            title="No result yet"
+            description="Drop a road image on the left and run detection to see annotated potholes and severity grades here."
+          />
+        )}
 
         {imageResult && <ImageResultSummary result={imageResult} />}
       </aside>

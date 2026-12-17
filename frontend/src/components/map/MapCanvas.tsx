@@ -31,6 +31,7 @@ import {
   type MappedPothole,
 } from '../../lib/map'
 import type { Severity } from '../../services/api'
+import { useAppReducedMotion } from '../../store/useMotionStore'
 
 /* -------------------------------------------------------------------------- */
 /* Basemap tiles                                                              */
@@ -170,6 +171,7 @@ function MapController({
   clusterRef,
 }: MapControllerProps) {
   const map = useMap()
+  const reduceMotion = useAppReducedMotion()
   const lastFitKey = useRef<string | null>(null)
 
   // Read the latest cluster setting at reveal time. Keeping it in a ref (rather
@@ -194,10 +196,10 @@ function MapController({
       paddingTopLeft: wideLayout ? [408, 32] : [28, 28],
       paddingBottomRight: [28, 48],
       maxZoom: 16,
-      animate: true,
-      duration: 0.8,
+      animate: !reduceMotion,
+      duration: reduceMotion ? 0 : 0.8,
     })
-  }, [fitKey, map, potholes])
+  }, [fitKey, map, potholes, reduceMotion])
 
   // Fly to the pothole chosen in the side panel and open its popup.
   useEffect(() => {
@@ -229,6 +231,12 @@ function MapController({
       return
     }
 
+    if (reduceMotion) {
+      map.setView(target, targetZoom, { animate: false })
+      reveal()
+      return
+    }
+
     const handleMoveEnd = () => {
       map.off('moveend', handleMoveEnd)
       window.clearTimeout(fallbackTimer)
@@ -248,7 +256,7 @@ function MapController({
       map.off('moveend', handleMoveEnd)
       window.clearTimeout(fallbackTimer)
     }
-  }, [clusterRef, focusRequest, map, markers])
+  }, [clusterRef, focusRequest, map, markers, reduceMotion])
 
   return null
 }
@@ -281,6 +289,8 @@ function PotholeMarker({ pothole, markers, onSelect }: PotholeMarkerProps) {
       ref={setMarkerRef}
       position={[pothole.lat, pothole.lon]}
       icon={MARKER_ICONS[pothole.severity]}
+      title={`Pothole #${pothole.id} — ${pothole.severity} severity`}
+      alt={`Pothole #${pothole.id}, ${pothole.severity} severity`}
       eventHandlers={{ click: handleClick }}
     >
       <Popup className="rs-popup" maxWidth={320} autoPanPadding={[24, 24]}>

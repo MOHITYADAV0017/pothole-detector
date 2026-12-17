@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import { useAppReducedMotion } from '../store/useMotionStore'
 
 type CursorMode = 'default' | 'hover' | 'drop' | 'text'
 
 /**
- * Only enabled on devices with a fine pointer (mouse/trackpad) when the user
- * has not asked for reduced motion. Touch devices and reduced-motion users
- * keep the native system cursor.
+ * Only enabled on devices with a fine pointer (mouse/trackpad). Touch devices
+ * keep the native system cursor; the global Reduce motion toggle unmounts the
+ * custom cursor and restores the native cursor when enabled.
  */
-const ACTIVE_QUERY = '(pointer: fine) and (prefers-reduced-motion: no-preference)'
+const ACTIVE_QUERY = '(pointer: fine)'
 
 const TEXT_INPUT_SELECTOR = [
   'input:not([type])',
@@ -71,12 +72,14 @@ function resolveMode(target: EventTarget | null): CursorMode {
  * driven by a single window `mousemove` listener (no React re-renders on move).
  */
 export default function CustomCursor() {
+  const appReducedMotion = useAppReducedMotion()
   const [enabled, setEnabled] = useState<boolean>(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia(ACTIVE_QUERY).matches
       : false,
   )
 
+  const active = enabled && !appReducedMotion
   const cursorRef = useRef<HTMLDivElement>(null)
   const dotRef = useRef<HTMLDivElement>(null)
   const ringRef = useRef<HTMLDivElement>(null)
@@ -94,7 +97,7 @@ export default function CustomCursor() {
   }, [])
 
   useEffect(() => {
-    if (!enabled) return
+    if (!active) return
 
     const cursor = cursorRef.current
     const dot = dotRef.current
@@ -238,9 +241,9 @@ export default function CustomCursor() {
       if (rafId) window.cancelAnimationFrame(rafId)
       rippleLayer?.replaceChildren()
     }
-  }, [enabled])
+  }, [active])
 
-  if (!enabled) return null
+  if (!active) return null
 
   return (
     <div

@@ -44,7 +44,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
       <span
         className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border ${style.iconWrap}`}
       >
-        <Icon className="size-4" strokeWidth={2.2} />
+        <Icon className="size-4" strokeWidth={2.2} aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-display text-sm font-semibold tracking-tight text-white">{item.title}</p>
@@ -60,7 +60,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
         aria-label="Dismiss notification"
         className="absolute top-2.5 right-2.5 grid size-6 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none"
       >
-        <X className="size-3.5" />
+        <X className="size-3.5" aria-hidden="true" />
       </button>
     </motion.div>
   )

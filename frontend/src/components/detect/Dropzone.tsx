@@ -130,7 +130,11 @@ export default function Dropzone({
               compact ? 'size-10' : 'size-12'
             }`}
           >
-            <Icon className={compact ? 'size-[18px]' : 'size-5'} strokeWidth={2} />
+            <Icon
+              className={compact ? 'size-[18px]' : 'size-5'}
+              strokeWidth={2}
+              aria-hidden="true"
+            />
           </span>
           <span className={compact ? 'min-w-0 flex-1' : 'flex flex-col items-center'}>
             <span
@@ -164,7 +168,7 @@ export default function Dropzone({
           >
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-accent/20 bg-accent/10 text-accent">
-                <Icon className="size-4" strokeWidth={2} />
+                <Icon className="size-4" strokeWidth={2} aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
                 <p

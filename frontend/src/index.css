@@ -176,8 +176,27 @@
 /* Premium custom cursor                                                      */
 /* -------------------------------------------------------------------------- */
 
-/* Hide the native cursor on desktop (fine pointer) without reduced motion. */
-@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+/* -------------------------------------------------------------------------- */
+/* Reduced motion (global navbar toggle + OS preference)                      */
+/* -------------------------------------------------------------------------- */
+
+html.reduce-motion {
+  scroll-behavior: auto;
+}
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Hide the native cursor on desktop (fine pointer) whenever the custom cursor is active. */
+@media (pointer: fine) {
   html.has-custom-cursor,
   html.has-custom-cursor *,
   html.has-custom-cursor *::before,

@@ -1,4 +1,4 @@
-import { MotionConfig, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   AlertTriangle,
   Loader2,
@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom'
 
 import MapSidebar from '../components/map/MapSidebar'
 import { getErrorMessage } from '../lib/format'
+import { usePageTitle } from '../lib/usePageTitle'
 import {
   toMappedPotholes,
   type MapFocusRequest,
@@ -125,7 +126,7 @@ function EmptyState({ storedCount, refreshing, onRefresh }: {
           No coordinates to plot yet
         </h2>
         <p className="relative mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-slate-400">
-          No GPS-tagged potholes yet. Run video detection with a GPS CSV on the Detect page,
+          No GPS-tagged potholes yet. Run video detection with a GPS CSV on the Detect page.
         </p>
 
         {storedCount > 0 && (
@@ -215,6 +216,7 @@ function ErrorState({ message, retrying, onRetry }: {
 /* -------------------------------------------------------------------------- */
 
 export default function Map() {
+  usePageTitle('Map')
   const [potholes, setPotholes] = useState<Pothole[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -314,7 +316,7 @@ export default function Map() {
   const showMapUi = potholes !== null && mapped.length > 0
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <section
         aria-label="Pothole map"
         className="relative h-[calc(100dvh-4rem)] min-h-[560px] w-full overflow-hidden bg-night"
@@ -410,6 +412,6 @@ export default function Map() {
           </>
         )}
       </section>
-    </MotionConfig>
+    </>
   )
 }

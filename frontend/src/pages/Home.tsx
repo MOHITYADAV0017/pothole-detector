@@ -1,4 +1,4 @@
-import { MotionConfig, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   ArrowDownUp,
   ArrowUpRight,
@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import Hero from '../components/hero/Hero'
+import { usePageTitle } from '../lib/usePageTitle'
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const
 
@@ -203,7 +204,7 @@ function FeatureGrid() {
                 />
 
                 <span className="relative grid size-11 shrink-0 place-items-center rounded-xl border border-accent/20 bg-accent/10 text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-300 group-hover:border-accent/45 group-hover:bg-accent/15 group-hover:text-accent-soft">
-                  <Icon className="size-[21px]" strokeWidth={2} />
+                  <Icon className="size-[21px]" strokeWidth={2} aria-hidden="true" />
                 </span>
 
                 <h3 className="relative mt-5 font-display text-[16.5px] font-semibold tracking-tight text-white">
@@ -265,7 +266,7 @@ function HowItWorks() {
                   className="relative flex flex-col items-center text-center"
                 >
                   <div className="relative grid size-14 place-items-center rounded-2xl border border-accent/25 bg-night text-accent shadow-[0_0_34px_-12px_rgba(34,211,238,0.85)]">
-                    <Icon className="size-6" strokeWidth={1.9} />
+                    <Icon className="size-6" strokeWidth={1.9} aria-hidden="true" />
                     <span className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full border border-accent/40 bg-night font-display text-[10px] font-semibold text-accent-soft">
                       {String(index + 1).padStart(2, '0')}
                     </span>
@@ -315,7 +316,7 @@ function WhoUsesIt() {
               <article className="glass-soft group relative flex h-full flex-col overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-accent/30 hover:bg-white/[0.05]">
                 <div className="flex items-start justify-between">
                   <span className="grid size-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-accent transition-colors duration-300 group-hover:border-accent/40 group-hover:bg-accent/10">
-                    <Icon className="size-5" strokeWidth={2} />
+                    <Icon className="size-5" strokeWidth={2} aria-hidden="true" />
                   </span>
                   <ArrowUpRight
                     className="size-4 text-slate-600 transition-colors duration-300 group-hover:text-accent"
@@ -384,15 +385,15 @@ function TechStackStrip() {
 /* -------------------------------------------------------------------------- */
 
 export default function Home() {
+  usePageTitle(null)
+
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="flex w-full flex-col">
-        <Hero />
-        <FeatureGrid />
-        <HowItWorks />
-        <WhoUsesIt />
-        <TechStackStrip />
-      </div>
-    </MotionConfig>
+    <div className="flex w-full flex-col">
+      <Hero />
+      <FeatureGrid />
+      <HowItWorks />
+      <WhoUsesIt />
+      <TechStackStrip />
+    </div>
   )
 }

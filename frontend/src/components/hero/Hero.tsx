@@ -1,47 +1,38 @@
 import { motion } from 'framer-motion'
 import { ArrowRight, Map as MapIcon, MousePointer2, Upload } from 'lucide-react'
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Component, Suspense, lazy, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { useAppReducedMotion } from '../../store/useMotionStore'
+import { toast } from '../../store/useToastStore'
 
 // Heavy Three.js scene is only fetched when the hero actually needs it.
 const RoadScene = lazy(() => import('./RoadScene'))
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const
 
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return false
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  })
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const onChange = (event: MediaQueryListEvent) => setReduced(event.matches)
-    query.addEventListener('change', onChange)
-    return () => query.removeEventListener('change', onChange)
-  }, [])
-
-  return reduced
-}
-
 /** Lightweight dark gradient shown while the 3D bundle loads. */
 function GradientFallback() {
   return (
-    <div
-      aria-hidden="true"
-      className="absolute inset-0 bg-night"
-      style={{
-        backgroundImage:
-          'radial-gradient(ellipse at 70% 42%, rgba(34,211,238,0.18), transparent 55%), radial-gradient(ellipse at 60% 78%, rgba(239,68,68,0.09), transparent 48%), linear-gradient(180deg, #0B0D12 0%, #0d1320 55%, #0B0D12 100%)',
-      }}
-    >
-      <div className="bg-grid absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_75%_60%_at_65%_40%,black,transparent)]" />
+    <div role="status" aria-live="polite" className="absolute inset-0 bg-night">
+      <span className="sr-only">Loading interactive 3D road scene…</span>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 motion-safe:animate-pulse"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse at 70% 42%, rgba(34,211,238,0.18), transparent 55%), radial-gradient(ellipse at 60% 78%, rgba(239,68,68,0.09), transparent 48%), linear-gradient(180deg, #0B0D12 0%, #0d1320 55%, #0B0D12 100%)',
+        }}
+      >
+        <div className="bg-grid absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_75%_60%_at_65%_40%,black,transparent)]" />
+        {/* Soft skeleton silhouettes hinting at the road and scanner */}
+        <div className="absolute right-[14%] bottom-[24%] hidden h-24 w-40 rounded-3xl border border-accent/10 bg-accent/[0.04] sm:block" />
+        <div className="absolute right-[20%] bottom-[34%] hidden h-3 w-48 rounded-full bg-white/[0.06] sm:block" />
+      </div>
     </div>
   )
 }
 
-/** Static gradient hero used when the user prefers reduced motion. */
+/** Static gradient hero used when reduced motion is enabled. */
 function StaticHeroBackdrop() {
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-night">
@@ -93,19 +84,42 @@ function StaticHeroBackdrop() {
   )
 }
 
+/** Keeps the hero usable if WebGL / the 3D chunk fails, and reports a toast. */
+class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch() {
+    toast.error(
+      '3D scene unavailable',
+      'Showing a static hero instead. Your browser may not support WebGL.',
+    )
+  }
+
+  render() {
+    if (this.state.failed) return <StaticHeroBackdrop />
+    return this.props.children
+  }
+}
+
 export default function Hero() {
-  const reducedMotion = usePrefersReducedMotion()
+  const reducedMotion = useAppReducedMotion()
 
   return (
     <section className="relative isolate flex min-h-[calc(100svh-4rem)] w-full items-end overflow-hidden md:items-center">
-      {/* Backdrop: 3D scene (lazy) or static gradient for reduced motion */}
+      {/* Backdrop: 3D scene (lazy) or static gradient when motion is reduced */}
       <div className="absolute inset-0">
         {reducedMotion ? (
           <StaticHeroBackdrop />
         ) : (
-          <Suspense fallback={<GradientFallback />}>
-            <RoadScene />
-          </Suspense>
+          <SceneErrorBoundary>
+            <Suspense fallback={<GradientFallback />}>
+              <RoadScene />
+            </Suspense>
+          </SceneErrorBoundary>
         )}
       </div>
 
@@ -140,7 +154,7 @@ export default function Hero() {
 
           <div className="relative">
             <p className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-[10.5px] font-semibold tracking-[0.2em] text-accent-soft uppercase">
-              <span className="relative flex size-1.5">
+              <span className="relative flex size-1.5" aria-hidden="true">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" />
                 <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
               </span>
@@ -162,18 +176,23 @@ export default function Hero() {
                 to="/detect"
                 className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 font-display text-sm font-semibold text-[#03151b] shadow-[0_0_38px_-8px_rgba(34,211,238,0.95)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-accent/70 focus-visible:ring-offset-2 focus-visible:ring-offset-night focus-visible:outline-none"
               >
-                <Upload className="size-4" strokeWidth={2.4} />
+                <Upload className="size-4" strokeWidth={2.4} aria-hidden="true" />
                 Upload &amp; Detect
                 <ArrowRight
                   className="size-4 transition-transform duration-300 group-hover:translate-x-1"
                   strokeWidth={2.4}
+                  aria-hidden="true"
                 />
               </Link>
               <Link
                 to="/map"
                 className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-3.5 font-display text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent/10 hover:text-accent-soft focus-visible:ring-2 focus-visible:ring-accent/70 focus-visible:ring-offset-2 focus-visible:ring-offset-night focus-visible:outline-none"
               >
-                <MapIcon className="size-4 transition-colors group-hover:text-accent" strokeWidth={2.2} />
+                <MapIcon
+                  className="size-4 transition-colors group-hover:text-accent"
+                  strokeWidth={2.2}
+                  aria-hidden="true"
+                />
                 View Map
               </Link>
             </div>
@@ -184,7 +203,7 @@ export default function Hero() {
       {/* Tiny interaction hint on large screens */}
       {!reducedMotion && (
         <div className="glass-soft pointer-events-none absolute right-6 bottom-6 z-10 hidden items-center gap-2 rounded-full px-3.5 py-2 text-[10.5px] font-medium tracking-[0.16em] text-slate-400 uppercase xl:flex">
-          <MousePointer2 className="size-3.5 text-accent" />
+          <MousePointer2 className="size-3.5 text-accent" aria-hidden="true" />
           Move cursor to look around
         </div>
       )}

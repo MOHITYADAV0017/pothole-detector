@@ -11,6 +11,7 @@ import {
 } from 'recharts'
 import { SEVERITIES, type SeverityCounts } from '../../services/api'
 import { SEVERITY_COLORS } from '../../lib/severity'
+import { useAppReducedMotion } from '../../store/useMotionStore'
 
 interface SeverityChartProps {
   counts: SeverityCounts
@@ -18,6 +19,7 @@ interface SeverityChartProps {
 
 /** Bar chart of severity counts using the exact severity colours. */
 export default function SeverityChart({ counts }: SeverityChartProps) {
+  const reduceMotion = useAppReducedMotion()
   const data = SEVERITIES.map((severity) => ({
     severity,
     count: counts[severity] ?? 0,
@@ -48,6 +50,7 @@ export default function SeverityChart({ counts }: SeverityChartProps) {
           />
           <Tooltip
             cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+            isAnimationActive={!reduceMotion}
             contentStyle={{
               background: 'rgba(17,20,28,0.96)',
               border: '1px solid rgba(255,255,255,0.1)',
@@ -59,7 +62,13 @@ export default function SeverityChart({ counts }: SeverityChartProps) {
             labelStyle={{ color: '#e2e8f0', fontFamily: 'Space Grotesk, sans-serif', marginBottom: 2 }}
             itemStyle={{ color: '#cbd5e1' }}
           />
-          <Bar dataKey="count" name="Potholes" radius={[8, 8, 2, 2]} maxBarSize={64}>
+          <Bar
+            dataKey="count"
+            name="Potholes"
+            radius={[8, 8, 2, 2]}
+            maxBarSize={64}
+            isAnimationActive={!reduceMotion}
+          >
             {data.map((entry) => (
               <Cell
                 key={entry.severity}

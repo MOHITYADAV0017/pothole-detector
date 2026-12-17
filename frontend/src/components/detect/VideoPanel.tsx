@@ -27,6 +27,7 @@ import { formatCoordinate, getErrorMessage } from '../../lib/format'
 import { SEVERITY_COLORS, SEVERITY_ORDER, countBySeverity } from '../../lib/severity'
 import { validateCsvFile, validateVideoFile } from '../../lib/validation'
 import SeverityBadge from '../SeverityBadge'
+import { DetectEmptyState, DetectResultSkeleton } from './DetectStates'
 import Dropzone from './Dropzone'
 import SeverityChart from './SeverityChart'
 
@@ -496,6 +497,17 @@ export default function VideoPanel() {
           </AnimatePresence>
         </aside>
       </div>
+
+      {videoProcessing && !videoResult && (
+        <DetectResultSkeleton label="Processing video and tracking potholes…" />
+      )}
+
+      {!videoProcessing && !videoResult && (
+        <DetectEmptyState
+          title="No tracked potholes yet"
+          description="Upload a dashcam clip (with an optional GPS log) and run detection. Tracked potholes will appear here with their coordinates."
+        />
+      )}
 
       {videoResult && <VideoResult result={videoResult} />}
     </div>
